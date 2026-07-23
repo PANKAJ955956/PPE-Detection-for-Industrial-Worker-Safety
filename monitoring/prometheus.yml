@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'fastapi-ppe-api'
+    metrics_path: '/metrics'
+    static_configs:
+      # Target backend service container inside Docker bridge network
+      - targets: ['backend:8000']

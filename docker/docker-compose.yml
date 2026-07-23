@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  # Master API and Frontend Reverse Proxy Gateway
+  nginx:
+    image: nginx:alpine
+    container_name: ppe_gateway
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - ppe_network
+
+  # FastAPI Backend Service Application Node
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: ppe_backend
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres123@postgres:5432/ppe_safety
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - YOLO_MODEL_PATH=/app/weights/yolo11n.pt
+      - INFERENCE_DEVICE=cpu
+    volumes:
+      - ppe_uploads:/app/data
+      - ../weights:/app/weights
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - ppe_network
+
+  # Vite + React Frontend SPA Application Node
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: ppe_frontend
+    restart: always
+    depends_on:
+      - backend
+    networks:
+      - ppe_network
+
+  # Relational Database Node
+  postgres:
+    image: postgres:15-alpine
+    container_name: ppe_postgres
+    restart: always
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres123
+      - POSTGRES_DB=ppe_safety
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - ppe_network
+
+  # Asynchronous Task Queue / Broker Cache Node
+  redis:
+    image: redis:7-alpine
+    container_name: ppe_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - ppe_network
+
+networks:
+  ppe_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  ppe_uploads:
+    driver: local

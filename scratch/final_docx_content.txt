@@ -1,0 +1,349 @@
+PPE Detection for Industrial Worker Safety
+Enterprise AI Safety Monitoring Platform — Real-Time Computer Vision & Compliance Engine
+Project Overview:
+The PPE Detection for Industrial Worker Safety system is an enterprise-grade, AI-powered safety monitoring platform designed to protect workers in high-risk industrial environments including manufacturing plants, construction sites, oil and gas facilities, warehouses, mining operations, and smart factories. The system leverages real-time Computer Vision powered by YOLOv11 to continuously analyze live CCTV video streams and detect the presence or absence of mandatory Personal Protective Equipment — including safety helmets, high-visibility vests, gloves, goggles, masks, and safety boots — on every worker within the camera's field of view.
+The platform operates through seven integrated functional modules: a Video Processing Engine built on OpenCV and FFmpeg that ingests live RTSP streams and image uploads; a YOLOv11-powered Object Detection Model that identifies workers and all PPE categories simultaneously with high-confidence bounding boxes; a PPE Compliance Engine that applies configurable safety rules to determine the compliance status of each detected worker; an Alert Generation Engine that dispatches real-time notifications via Email (SMTP/SendGrid), SMS (Twilio), WhatsApp, and push notifications (Firebase); a Worker Tracking module using ByteTrack to prevent duplicate counting across frames; a PostgreSQL-backed Violation Logger that stores every detection event with timestamp, camera ID, and violation type; and a React/Streamlit Dashboard that provides live monitoring, analytics, downloadable reports, and role-based access control.
+Scenarios
+Scenario 1: A worker enters a manufacturing zone without a safety helmet. YOLOv11 detects the missing PPE in real time, the Compliance Engine logs the violation, and the system instantly sends SMS and dashboard alerts to the safety manager.
+Scenario 2: At a construction site, a worker is detected without a safety helmet and safety vest in a high-risk area. The system classifies it as a Critical Violation, sends Email and SMS alerts, and records the incident for compliance reporting.
+Scenario 3: A warehouse manager monitors PPE compliance across multiple CCTV cameras. ByteTrack prevents duplicate worker counting, while PostgreSQL and the dashboard generate compliance reports, violation analytics, and heatmaps for high-risk zones.
+Scenario 4: An enterprise operates multiple factories with several live camera feeds. The platform processes all RTSP streams simultaneously, detects PPE violations in real time, and sends instant Email, WhatsApp, SMS, and push notifications through a centralized monitoring dashboard.
+Architecture Overview:
+Figure 1: PPE Detection System — End-to-End Architecture Diagram
+Pre-requisites
+Python Programming: https://docs.python.org/3/ 
+OpenCV (Computer Vision): https://docs.opencv.org/ 
+Ultralytics YOLOv11: https://docs.ultralytics.com/ 
+PyTorch (Deep Learning): https://pytorch.org/docs/stable/ 
+FastAPI Backend: https://fastapi.tiangolo.com/ 
+React.js (Dashboard): https://react.dev/ 
+Streamlit (Optional Dashboard): https://docs.streamlit.io/
+ByteTrack (Multi-Object Tracking): https://github.com/ifzhang/ByteTrack 
+PostgreSQL Database: https://www.postgresql.org/docs/ 
+SQLAlchemy ORM: https://docs.sqlalchemy.org/
+Project Flow:
+1. Dataset Preparation & Model Training
+• Activity 1.1: Collect and combine PPE datasets — Roboflow PPE Detection, SHWD (Safety Helmet Wearing Dataset), CHV (Construction Helmet & Vest), and custom CCTV images.
+• Activity 1.2: Annotate images using Roboflow or Label Studio with 9 classes: person, helmet, no_helmet, vest, no_vest, gloves, goggles, mask, boots.
+• Activity 1.3: Configure data.yaml with class mappings and train/validation/test split paths.
+• Activity 1.4: Train YOLOv11 model for 100 epochs on the combined dataset with AMP mixed-precision and augmentation.
+• Activity 1.5: Evaluate model performance using mAP@0.5, precision, recall, and confusion matrix. Export best.pt and ONNX model.
+2. AI Infrastructure & Environment Setup
+• Activity 2.1: Set up Python 3.10 environment, install all dependencies from requirements.txt.
+• Activity 2.2: Configure PostgreSQL database and run schema migrations using SQLAlchemy.
+• Activity 2.3: Configure API keys for Twilio, SendGrid, Firebase, and optionally OpenAI/Gemini via .env.
+• Activity 2.4: Set up project folder structure and initialize GitHub repository.
+• Activity 2.5: Configure Docker Compose with backend, frontend, PostgreSQL, Redis, and NGINX services.
+3. Video Processing & Detection Pipeline
+• Activity 3.1: Build VideoProcessor class with OpenCV RTSP capture, webcam mode, and video/image upload support.
+• Activity 3.2: Implement YOLOv11 inference wrapper with configurable confidence threshold and NMS.
+• Activity 3.3: Integrate ByteTrack for persistent worker ID assignment across frames.
+• Activity 3.4: Build compliance association logic using IoU-based PPE-to-person spatial matching.
+• Activity 3.5: Annotate detection frames with bounding boxes, worker IDs, compliance status overlays.
+4. FastAPI Backend Development
+• Activity 4.1: Build authentication endpoints: POST /register, POST /login with JWT token issuance.
+• Activity 4.2: Build detection endpoints: POST /detect/image, POST /detect/video, POST /detect/live (WebSocket).
+• Activity 4.3: Build history and analytics endpoints: GET /history, GET /alerts, GET /analytics, GET /dashboard.
+• Activity 4.4: Implement PostgreSQL logging for all detection events, violations, and alert dispatch records.
+• Activity 4.5: Configure CORS middleware, exception handlers, Swagger documentation, and request validation.
+5. PPE Compliance Engine
+• Activity 5.1: Define zone-specific PPE rule sets (mandatory, recommended, role-dependent items per zone).
+• Activity 5.2: Implement per-worker PPE inventory construction using IoU-based association.
+• Activity 5.3: Classify each worker as SAFE, WARNING, VIOLATION, or CRITICAL based on rule evaluation.
+• Activity 5.4: Generate compliance JSON response with per-worker status and missing item details.
+• Activity 5.5: Compute shift-level compliance score: % workers fully compliant across all monitored cameras.
+6. Alert System Implementation
+• Activity 6.1: Implement email alert dispatch via SMTP and SendGrid API with violation frame image attachment.
+• Activity 6.2: Implement SMS alert dispatch via Twilio API with violation summary and camera location.
+• Activity 6.3: Implement WhatsApp alert via Meta WhatsApp Cloud API and Firebase push notifications.
+• Activity 6.4: Configure Celery + Redis task queue for async alert dispatch with retry logic.
+• Activity 6.5: Log all alert dispatch events to the alerts table with delivery status and timestamps.
+7. React Dashboard Development
+• Activity 7.1: Build Login and Dashboard layout with role-based navigation (Admin, Safety Manager, Supervisor).
+• Activity 7.2: Implement Live Monitoring panel with WebSocket-fed annotated camera feed and compliance badges.
+• Activity 7.3: Build Analytics page with Recharts: safe/unsafe doughnut, PPE compliance bars, hourly trends.
+• Activity 7.4: Build Violations History table with camera filter, severity filter, date range, and image preview.
+• Activity 7.5: Implement PDF/Excel report export using ReportLab and openpyxl.
+• Activity 7.6: Build Admin Panel for camera RTSP URL configuration and user management.
+8. MLOps Monitoring & CI/CD
+• Activity 8.1: Configure Prometheus metrics exposition from FastAPI for request latency, inference time, and violation counts.
+• Activity 8.2: Build Grafana dashboard with panels: API response time, FPS per camera, daily violation trend.
+• Activity 8.3: Set up GitHub Actions workflow for automated pytest on push and Docker deployment on merge to main.
+• Activity 8.4: Configure Docker Compose for multi-service orchestration with volume mounts for model weights and PostgreSQL data.
+• Activity 8.5: Deploy NGINX reverse proxy with SSL termination routing traffic to all services.
+9. Testing, Validation & Optimization
+• Activity 9.1: Evaluate YOLOv11 model mAP, precision, and recall on the held-out test set. Target mAP@0.5 ≥ 0.85.
+• Activity 9.2: Test API endpoints with pytest: authentication, detection, alert dispatch, history retrieval.
+• Activity 9.3: Perform load testing with Locust to validate API performance under concurrent camera stream load.
+• Activity 9.4: Conduct end-to-end integration testing across the full pipeline from RTSP stream to dashboard alert.
+• Activity 9.5: Optimize inference throughput using ONNX export and TensorRT for GPU deployments.
+• Activity 9.6: Security testing: JWT token validation, input validation, SQL injection prevention.
+10. Deployment & Documentation
+• Activity 10.1: Deploy the complete system to AWS EC2 using Docker Compose with GPU-enabled instance.
+• Activity 10.2: Maintain source code using Git with structured commit messages and tagged releases.
+• Activity 10.3: Prepare technical documentation: README, architecture diagrams, API docs, installation guide.
+• Activity 10.4: Create project demonstration video and presentation slides (8 Phase walkthrough).
+• Activity 10.5: Publish the final GitHub repository with demo link, screenshots, and portfolio description.
+MILESTONE 1: Dataset Preparation and YOLOv11 Model Training
+Activity 1.1: Dataset Collection & Annotation
+Collect and merge: Roboflow PPE Detection Dataset, SHWD, CHV, and custom CCTV factory images.
+Target minimum 15,000 annotated images across 9 classes for a well-generalising model.
+Use Roboflow platform for annotation, augmentation, and train/val/test split export.
+  CODE
+# data.yaml — YOLOv11 dataset configuration
+path: /datasets/PPE_Combined
+train: images/train
+val:   images/val
+test:  images/test
+nc: 9
+names:
+  0: person
+  1: helmet
+  2: no_helmet
+  3: vest
+  4: no_vest
+  5: gloves
+  6: goggles
+  7: mask
+  8: boots
+Activity 1.2: YOLOv11 Model Training
+Fine-tune from yolo11l.pt pretrained checkpoint using transfer learning.
+Train for 100 epochs, imgsz=640, batch=16, AMP enabled, early stopping patience=20.
+Apply augmentation: mosaic, random flip, HSV jitter, copy-paste, and scale variation.
+  CODE
+from ultralytics import YOLO
+model = YOLO('yolo11l.pt')   # or yolo11n.pt for lightweight deployment
+results = model.train(
+    data    = 'data.yaml',
+    epochs  = 100,
+    imgsz   = 640,
+    batch   = 16,
+    amp     = True,          # Mixed precision training
+    patience = 20,           # Early stopping
+    project  = 'runs/train',
+    name     = 'ppe_detection_v1',
+    device   = 0,            # GPU 0
+)
+# Export best model
+model.export(format='onnx')
+# Output: runs/train/ppe_detection_v1/weights/best.pt
+Figure 2: YOLOv11 Training Pipeline — Loss Curves and mAP Evaluation
+MILESTONE 2: FastAPI Backend and Detection API Development
+Activity 2.1: FastAPI Application Setup
+Initialize FastAPI app with CORS middleware, JWT authentication, and Swagger documentation.
+Configure PostgreSQL connection using SQLAlchemy ORM with async session management.
+Load YOLOv11 model at application startup using a global model instance for inference efficiency.
+  CODE
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.api import detect, auth, alerts, history, analytics
+app = FastAPI(
+    title       = 'PPE Detection Safety API',
+    version     = '1.0.0',
+    description = 'Enterprise AI Safety Monitoring REST API'
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins     = ['http://localhost:3000'],
+    allow_methods     = ['*'],
+    allow_headers     = ['*'],
+    allow_credentials = True
+)
+app.include_router(auth.router,      prefix='/api/auth')
+app.include_router(detect.router,    prefix='/api/detect')
+app.include_router(alerts.router,    prefix='/api/alerts')
+app.include_router(history.router,   prefix='/api/history')
+app.include_router(analytics.router, prefix='/api/analytics')
+Figure 3: FastAPI Backend — Swagger UI Endpoint Overview
+Activity 2.2: Detection API Endpoints
+POST /api/detect/image — Accept image upload, run YOLOv11, return JSON compliance result.
+POST /api/detect/video — Accept video file, process all frames, return violation summary.
+WebSocket /api/detect/live — Stream real-time annotated frames and compliance events to dashboard.
+  CODE
+@router.post('/image')
+async def detect_image(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    img_bytes = await file.read()
+    img = cv2.imdecode(np.frombuffer(img_bytes, np.uint8), cv2.IMREAD_COLOR)
+    results     = ppe_model(img, conf=0.5)
+    compliance  = compliance_engine.evaluate(results)
+    # Log to database
+    detection_log = Detection(
+        user_id    = current_user.id,
+        status     = compliance['status'],
+        violations = json.dumps(compliance['violations']),
+        confidence = compliance['avg_confidence'],
+        camera_id  = 'image_upload',
+        timestamp  = datetime.utcnow()
+    )
+    db.add(detection_log); db.commit()
+    if compliance['status'] in ['VIOLATION', 'CRITICAL']:
+        alert_service.dispatch(compliance, camera='image_upload')
+    return compliance
+Figure 4: Sample API Response — Worker Compliance JSON Output
+MILESTONE 3: PPE Compliance Engine and Violation Classification
+Activity 3.1: Compliance Rule Engine
+Define zone-specific mandatory PPE rules as configurable dictionaries.
+Implement IoU-based PPE-to-person spatial association for per-worker equipment inventory.
+Classify each worker: SAFE, WARNING, VIOLATION, or CRITICAL based on rules.
+  CODE
+ZONE_RULES = {
+    'Zone_A': {'mandatory': ['helmet', 'vest'], 'recommended': ['gloves']},
+    'Zone_B': {'mandatory': ['helmet', 'vest', 'gloves', 'goggles'], 'recommended': ['mask']},
+    'Zone_C': {'mandatory': ['helmet', 'vest', 'gloves', 'goggles', 'boots'], 'recommended': ['mask']},
+}
+def evaluate_compliance(detections, zone='Zone_A'):
+    rules = ZONE_RULES[zone]
+    results = []
+    for worker in detections['persons']:
+        ppe_found    = get_associated_ppe(worker, detections['ppe'])
+        missing_mand = [p for p in rules['mandatory'] if p not in ppe_found]
+        status = 'SAFE'
+        if len(missing_mand) == 1: status = 'WARNING'
+        if len(missing_mand) >= 2: status = 'VIOLATION'
+        if len(missing_mand) >= 2 and zone in ['Zone_B', 'Zone_C']: status = 'CRITICAL'
+        results.append({'worker_id': worker['track_id'],
+                         'status':   status,
+                         'missing':  missing_mand})
+    return results
+MILESTONE 4: Alert Generation and Multi-Channel Notification
+Activity 4.1: Email and SMS Alert Dispatch
+Configure SendGrid API for email alerts with violation frame image attachment and severity colour coding.
+Configure Twilio API for SMS alerts with camera location, violation type, and worker count.
+Implement async dispatch via Celery task queue with retry logic (3 attempts, exponential backoff).
+  CODE
+# Alert dispatch — Twilio SMS + SendGrid Email
+from twilio.rest import Client as TwilioClient
+from sendgrid import SendGridAPIClient
+def send_sms_alert(violation_data):
+    client = TwilioClient(TWILIO_SID, TWILIO_TOKEN)
+    message = client.messages.create(
+        body = f"[PPE ALERT] {violation_data['status']}: ",
+             f"Worker {violation_data['worker_id']} — ",
+             f"Missing: {', '.join(violation_data['missing'])} ",
+             f"| Camera: {violation_data['camera']} | {violation_data['time']}",
+        from_ = TWILIO_FROM,
+        to    = SUPERVISOR_PHONE
+    )
+    return message.sid
+def send_email_alert(violation_data, frame_path):
+    sg = SendGridAPIClient(SENDGRID_API_KEY)
+    with open(frame_path, 'rb') as f:
+        img_b64 = base64.b64encode(f.read()).decode()
+    # ... compose and send email with image attachment
+Figure 5: Alert Generation Engine — Multi-Channel Notification Flow
+MILESTONE 5: React Dashboard and Live Monitoring Interface
+Activity 5.1: React Dashboard Setup
+Initialize React application with Vite, configure React Router, Axios, Recharts, and TailwindCSS.
+Build dark-themed layout with sidebar navigation: Dashboard, Live CCTV, Violations, Analytics, Reports, Admin.
+Implement JWT-based login page with token storage and protected route configuration.
+  CODE
+// Live Monitoring — WebSocket connection to detection stream
+import { useEffect, useRef, useState } from 'react';
+const LiveMonitor = () => {
+  const [compliance, setCompliance] = useState(null);
+  const ws = useRef(null);
+  useEffect(() => {
+    ws.current = new WebSocket('ws://localhost:8000/api/detect/live');
+    ws.current.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      setCompliance(data.compliance);
+      // Update annotated frame on canvas
+      drawAnnotations(data.frame, data.detections);
+    };
+    return () => ws.current.close();
+  }, []);
+  return (
+    <div className='live-monitor-panel'>
+      <canvas id='detection-canvas' width={1280} height={720} />
+      <ComplianceBadge status={compliance?.status} />
+    </div>
+  );
+};
+Figure 6: React Dashboard — Live Monitoring Panel with Compliance Overlays
+MILESTONE 6: MLOps Monitoring — Prometheus & Grafana
+Activity 6.1: Prometheus Metrics
+Expose FastAPI metrics: request count, latency, detection throughput (FPS), violation rate per camera.
+Add custom metrics: ppe_violations_total (counter), inference_latency_seconds (histogram), active_cameras_count (gauge).
+  CODE
+from prometheus_client import Counter, Histogram, Gauge, generate_latest
+violations_total   = Counter('ppe_violations_total', 'Total PPE violations', ['severity', 'camera'])
+inference_latency  = Histogram('inference_latency_seconds', 'YOLOv11 inference time')
+active_cameras     = Gauge('active_cameras_count', 'Number of active camera streams')
+@router.post('/detect/image')
+async def detect(file: UploadFile = File(...)):
+    with inference_latency.time():
+        results    = ppe_model(frame)
+        compliance = compliance_engine.evaluate(results)
+    if compliance['status'] in ['VIOLATION', 'CRITICAL']:
+        violations_total.labels(
+            severity = compliance['status'],
+            camera   = compliance['camera']
+        ).inc()
+    return compliance
+Figure 7: Grafana Dashboard — Real-Time System Metrics and Violation Trends
+MILESTONE 7: Docker Deployment and CI/CD Pipeline
+Activity 7.1: Docker Compose Configuration
+Write Dockerfiles for FastAPI backend (python:3.10-slim) and React frontend (node:18-alpine).
+Configure docker-compose.yml with 5 services: backend, frontend, postgres, redis, nginx.
+Mount model weights volume and configure PostgreSQL data persistence volume.
+  CODE
+# docker-compose.yml
+version: '3.8'
+services:
+  backend:
+    build: ./backend
+    ports: ['8000:8000']
+    env_file: .env
+    volumes:
+      - ./trained_models:/app/models
+      - ./data/uploads:/app/uploads
+    depends_on: [postgres, redis]
+  frontend:
+    build: ./frontend
+    ports: ['3000:3000']
+    depends_on: [backend]
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ppe_detection
+      POSTGRES_USER: pankaj
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+  redis:
+    image: redis:7-alpine
+    ports: ['6379:6379']
+  nginx:
+    image: nginx:alpine
+    ports: ['80:80', '443:443']
+    volumes: ['./deployment/nginx.conf:/etc/nginx/nginx.conf:ro']
+    depends_on: [backend, frontend]
+volumes:
+  postgres_data:
+Figure 8: Docker Compose — Multi-Service Deployment Architecture
+MILESTONE 8: Testing, Validation and Final Deployment
+Activity 8.1: Model Evaluation Testing
+Evaluate YOLOv11 on held-out test set. Report mAP@0.5, mAP@0.5:0.95, per-class precision and recall.
+Generate confusion matrix and class-level performance report.
+Activity 8.2: API Integration Testing
+Run pytest suite covering: user auth, image detection, video detection, alert dispatch, history retrieval.
+Validate all API response schemas match defined Pydantic models.
+Activity 8.3: Load & Performance Testing
+Use Locust to simulate 50 concurrent users submitting detection requests.
+Validate API latency ≤ 500ms per request and inference throughput ≥ 10 FPS under load.
+Activity 8.4: End-to-End System Testing
+Run full pipeline test: RTSP stream → YOLOv11 → Compliance Engine → Alert → Dashboard display.
+Validate alert delivery across all configured channels (Email, SMS, Firebase).
+Activity 8.5: Deployment and Documentation
+Deploy to AWS EC2 g4dn.xlarge with GPU-optimized Docker image and TensorRT inference.
+Prepare GitHub repository with full README, API docs, setup guide, and architecture diagrams.
+Generate project demonstration video and presentation slides for portfolio and interview use.
+Publish final deliverables including live demo URL, screenshots, and system benchmark results.
+Exploring the Website’s Web Pages:
+Conclusion
+The PPE Detection for Industrial Worker Safety project successfully integrates Computer Vision (YOLOv11), Multi-Object Tracking (ByteTrack), Enterprise Backend APIs (FastAPI), Multi-Channel Alert Systems (Twilio, SendGrid, Firebase), Real-Time Dashboard (React.js), MLOps Monitoring (Prometheus, Grafana), and Cloud Deployment (Docker, AWS EC2) to deliver a comprehensive, production-ready AI safety monitoring platform.
+By leveraging YOLOv11's single-shot detection architecture, the system achieves real-time PPE compliance monitoring at 25+ FPS across multiple simultaneous CCTV streams without perceptible latency. The configurable Compliance Engine applies zone-specific safety rules to classify workers as SAFE, WARNING, VIOLATION, or CRITICAL in real time, while the multi-channel Alert Generation Engine ensures that safety managers receive immediate, reliable notifications through their preferred communication channels whenever a violation is detected.
+The project demonstrates how state-of-the-art AI and Computer Vision technology can be deployed as an enterprise-grade industrial safety solution — transforming passive CCTV infrastructure into an active, intelligent safety enforcement system. Through its modular architecture, containerized deployment, automated CI/CD pipeline, and comprehensive documentation, the PPE Detection system represents a complete, portfolio-quality demonstration of end-to-end AI engineering that closely mirrors systems deployed in real-world industrial safety monitoring operations.
